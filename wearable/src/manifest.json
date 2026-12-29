@@ -1,0 +1,23 @@
+{
+  "package": "cn.shibaba.diary",
+  "name": "仪式感",
+  "icon": "/assets/icon.png",
+  "versionName": "2.1.0",
+  "versionCode": 4,
+  "minAPILevel": 1,
+  "deviceTypeList": ["watch"],
+  "features": [
+    { "name": "system.interconnect" },
+    { "name": "system.storage" },
+    { "name": "system.vibrator" }
+  ],
+  "config": {
+    "logLevel": "off",
+    "designWidth": 336
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": { "pages/index": { "component": "index" } }
+  },
+  "display": { "backgroundColor": "#000000" }
+}

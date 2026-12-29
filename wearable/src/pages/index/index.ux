@@ -1,0 +1,236 @@
+<template>
+  <div class="page">
+    <div class="top">
+      <div class="brand">
+        <image class="logo" src="/assets/brand.png"/>
+        <text class="name">仪式感</text>
+      </div>
+      <text class="clock">{{time}}</text>
+    </div>
+    <div for="{{cards}}" tid="kind" class="card {{$item.tone}}" @click="tap($item.kind)">
+      <image class="icon" src="{{$item.icon}}"/>
+      <div if="{{$item.title}}" class="receipt">
+        <text class="saved">{{$item.title}}</text>
+        <text class="detail">{{$item.detail}}</text>
+      </div>
+      <text else class="action">{{$item.action}}</text>
+    </div>
+    <div class="footer" @click="retry">
+      <div class="indicator">
+        <div class="dot {{signal}}"></div>
+        <text class="status">{{status}}</text>
+      </div>
+      <div class="retry">
+        <text class="label">{{button}}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import interconnect from '@system.interconnect'
+import storage from '@system.storage'
+import vibrator from '@system.vibrator'
+import { clock } from '../../common/records.js'
+import { createSync } from '../../common/sync.js'
+
+// Keep the outbox, interconnect instance and timers outside the reactive view.
+let sync
+let minute
+const receipts = {}
+
+function card(kind, action, icon, tone) {
+  return { kind, action, icon, tone, title: '', detail: '' }
+}
+
+export default {
+  private: {
+    time: '',
+    status: '正在读取',
+    signal: 'offline',
+    button: '检查',
+    cards: [
+      card('URINE', '尿了！', '/assets/drop.png', 'blue'),
+      card('STOOL', '拉了！', '/assets/mascot.png', 'brown'),
+      card('SHOWER', '洗了！', '/assets/shower.png', 'green')
+    ]
+  },
+  onInit() {
+    sync = createSync(storage, interconnect, vibrator, (status, signal, button) => {
+      this.status = status
+      this.signal = signal
+      this.button = button
+    }, (row, title, detail) => this.feedback(row, title, detail))
+  },
+  onShow() {
+    this.tick()
+    sync.show()
+  },
+  onHide() {
+    sync.hide()
+    this.clearTimers()
+  },
+  onDestroy() {
+    sync.destroy()
+    sync = null
+    this.clearTimers()
+  },
+  clearTimers() {
+    clearTimeout(minute)
+    this.cards.forEach(item => {
+      const receipt = receipts[item.kind]
+      if (receipt) clearTimeout(receipt.timer)
+      delete receipts[item.kind]
+      item.title = ''
+    })
+  },
+  tick() {
+    clearTimeout(minute)
+    const now = new Date()
+    this.time = clock(now)
+    minute = setTimeout(() => this.tick(), 60050 - now.getTime() % 60000)
+  },
+  tap(kind) {
+    sync.tap(kind, new Date())
+  },
+  retry() {
+    sync.retry()
+  },
+  // The tapped card temporarily becomes its own result view. Other actions
+  // remain in place and responsive even during a slow or offline transfer.
+  feedback(row, title, detail) {
+    const item = this.cards.find(entry => entry.kind === row.kind)
+    const previous = receipts[row.kind]
+    if (!title && (!previous || previous.id !== row.eventId)) return
+    if (previous) clearTimeout(previous.timer)
+    if (title) item.title = title
+    item.detail = detail
+    receipts[row.kind] = {
+      id: row.eventId,
+      timer: setTimeout(() => {
+        item.title = ''
+        delete receipts[row.kind]
+      }, 2300)
+    }
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+}
+.top {
+  width: 264px;
+  height: 74px;
+  justify-content: space-between;
+  align-items: center;
+}
+.brand {
+  align-items: center;
+}
+.logo {
+  width: 34px;
+  height: 34px;
+  margin-right: 5px;
+}
+.name {
+  color: #FFFFFF;
+  font-size: 27px;
+  font-weight: bold;
+}
+.clock {
+  font-size: 29px;
+  color: #DAE2E3;
+}
+.card {
+  width: 308px;
+  border-radius: 36px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.blue {
+  height: 110px;
+  background-color: #559FE4;
+}
+.brown {
+  height: 98px;
+  background-color: #B9825A;
+}
+.green {
+  height: 98px;
+  background-color: #46BFA0;
+}
+.icon {
+  width: 72px;
+  height: 72px;
+  margin-left: 32px;
+}
+.action {
+  width: 178px;
+  font-size: 40px;
+  font-weight: bold;
+  text-align: center;
+  color: #09161E;
+}
+.receipt {
+  width: 194px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.saved {
+  font-size: 26px;
+  font-weight: bold;
+  color: #09161E;
+}
+.detail {
+  margin-top: 3px;
+  font-size: 20px;
+  color: #09161E;
+}
+.footer {
+  width: 260px;
+  height: 50px;
+  align-items: center;
+  justify-content: space-between;
+}
+.indicator {
+  align-items: center;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 6px;
+  margin-right: 10px;
+}
+.online {
+  background-color: #54CBB1;
+}
+.offline {
+  background-color: #9CA4AB;
+}
+.waiting {
+  background-color: #FFD28A;
+}
+.status {
+  color: #DAE2E3;
+  font-size: 22px;
+}
+.retry {
+  width: 76px;
+  height: 44px;
+  background-color: #142B28;
+  border-radius: 22px;
+  justify-content: center;
+  align-items: center;
+}
+.label {
+  color: #9DEAD9;
+  font-size: 22px;
+}
+</style>
