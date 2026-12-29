@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">仪式感</string>
+    <string name="widget_description">轻点图标记录，查看今日次数</string>
+    <string name="widget_description_medium">三项快捷记录、今日次数和距上次时间</string>
+    <string name="stool_action">拉了！</string>
+    <string name="urine_action">尿了！</string>
+    <string name="shower_action">洗了！</string>
+    <string name="widget_hint">轻点记录</string>
+    <string name="elapsed_hint">距上次</string>
+    <string name="undo">撤销</string>
+    <string name="widget_compact">仪式感 · 迷你</string>
+    <string name="widget_all">仪式感 · 快捷记录</string>
+    <string name="widget_stool">仪式感 · 排便</string>
+    <string name="widget_urine">仪式感 · 排尿</string>
+    <string name="widget_shower">仪式感 · 洗澡</string>
+    <color name="stool_tone">#864A25</color>
+    <color name="urine_tone">#185F9C</color>
+    <color name="shower_tone">#096952</color>
+    <color name="cream">#E1F5ED</color>
+    <color name="orbit">#11695E</color>
+    <color name="sea">#36B89E</color>
+    <color name="sun">#F3A84D</color>
+    <color name="canvas">#F8F8F6</color>
+    <color name="ink">#252525</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:colorAccent">@color/orbit</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <string name="widget_today">仪式感 · 今日卡片</string>
+    <string name="widget_hidden">已隐藏</string>
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

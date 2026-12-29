@@ -1,0 +1,16 @@
+<resources>
+    <color name="stool_tone">#F7BE94</color>
+    <color name="urine_tone">#90CAFF</color>
+    <color name="shower_tone">#86E2CA</color>
+    <color name="cream">#132E2C</color>
+    <color name="orbit">#9DEAD9</color>
+    <color name="sea">#54CBB1</color>
+    <color name="sun">#FFD28A</color>
+    <color name="canvas">#161B1B</color>
+    <color name="ink">#F3F3ED</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:colorAccent">@color/orbit</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "name": "ritual-band",
+  "version": "2.1.1",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.mjs",
+    "build": "node scripts/pack.mjs debug",
+    "release": "node scripts/pack.mjs release"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"aiot-toolkit": "2.0.5"},
+  "browserslist": ["chrome 65"]
+}

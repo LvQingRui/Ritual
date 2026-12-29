@@ -23,7 +23,8 @@ internal data class BandState(
     val installed: Boolean? = null,
     val testing: Boolean = false,
     val syncing: Boolean = false,
-    val retrying: Boolean = false
+    val retrying: Boolean = false,
+    val needsUserAction: Boolean = false
 )
 
 // All state transitions run on Main. XMS callbacks may come from Binder threads.
@@ -103,9 +104,11 @@ internal class WearableManager(
     private fun unavailable(detail: String, transient: Boolean) {
         authorized = null
         clearRequests()
+        if (!transient) retry?.cancel()
         val wait = if (transient) retryDelaysMs.getOrNull(attempts) else null
         ui = ui.copy(status = if (wait != null) "等待重连" else if (transient) "未连接" else "未就绪",
-            detail = detail, listening = false, installed = null, retrying = wait != null)
+            detail = detail, listening = false, installed = null, retrying = wait != null,
+            needsUserAction = !transient)
         if (wait != null && retry?.isActive != true) {
             attempts++
             retry = scope.launch {
@@ -135,7 +138,7 @@ internal class WearableManager(
         val id = node.id
         ui = ui.copy(name = node.name?.takeIf { it.isNotBlank() })
         if (!link.authorize(id,prompt)) {
-            ui = ui.copy(status = "待授权", listening = false, installed = null,
+            ui = ui.copy(status = "待授权", listening = false, installed = null, needsUserAction = true,
                 detail = "点「检查连接」，允许设备管理授权。")
             detach()
             return
@@ -152,8 +155,8 @@ internal class WearableManager(
             resetRequired = false
         }
         attempts = 0
-        ui = ui.copy(status = "已连接",listening = true, retrying = false,
-            detail = if (ui.listening) ui.detail else "正在接收手环记录。")
+        ui = ui.copy(status = "已连接",listening = true, retrying = false, needsUserAction = false,
+            detail = if (ui.listening && !prompt) ui.detail else "正在接收手环记录。")
         // Receive and request the queue immediately. Neither optional XMS task
         // below can delay the first SYNC_REQUEST or keep the controls disabled.
         requestSync(id,manual = false)
@@ -270,13 +273,17 @@ internal class WearableManager(
     }
 
     private fun requestSync(id: String, manual: Boolean) {
+        val requesting = "正在请求手环补传…"
+        if (manual) ui = ui.copy(syncing = true,detail = requesting)
         if (syncRequest?.isActive == true) return
-        if (manual) ui = ui.copy(syncing = true,detail = "正在请求手环补传…")
         syncRequest = scope.launch {
             val sent = send(id,WearableProtocol.command(),reportFailure = manual)
-            if (manual && isActive && authorized == id) {
-                ui = ui.copy(syncing = false,detail = if (sent && ui.detail == "正在请求手环补传…")
-                    "已发送请求。请在手环查看待同步数。" else ui.detail)
+            if (ui.syncing && isActive && authorized == id) {
+                ui = ui.copy(syncing = false,detail = when {
+                    ui.detail != requesting -> ui.detail
+                    sent -> "已发送请求。请在手环查看待同步数。"
+                    else -> "补传请求未送达。请打开手环应用后再试。"
+                })
             }
         }
     }
@@ -284,14 +291,17 @@ internal class WearableManager(
     private fun onMessage(token: Long, from: String, payload: ByteArray) {
         if (payload.size !in 1..WearableProtocol.LIMIT) return
         scope.launch {
-            if (!ui.enabled || session != token || registered != from) return@launch
-            if (authorized != from) {
-                // A BLE reconnection can deliver a message before the node callback.
-                // Recheck authorization, then ask the band to resend the original ID.
-                if (ui.retrying) checkNow()
+            if (!ui.enabled || session != token || registered != from) {
                 return@launch
             }
             val data = WearableProtocol.decode(payload) ?: return@launch
+            if (authorized != from) {
+                // XMS can deliver a message before the node callback, even after
+                // our finite retries have stopped. Never write without permission.
+                // Recheck authorization, then ask the band to resend the original ID.
+                if (!resetRequired && data["type"] == "CREATE_RECORD") checkNow()
+                return@launch
+            }
             if (data["type"] == "PONG") {
                 if (pendingNonce != null && data["nonce"] == pendingNonce) {
                     clearProbe()

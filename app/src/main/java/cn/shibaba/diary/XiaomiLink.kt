@@ -30,7 +30,7 @@ internal interface BandLink {
 }
 
 // XMS 1.4 uses its own Task, including Task<Void> whose successful value is null.
-private suspend fun <T> Task<T>.awaitResult(timeout: Long = 8000): T? = withTimeout(timeout) {
+private suspend fun <T> Task<T>.awaitResult(timeout: Long = 4000): T? = withTimeout(timeout) {
     suspendCancellableCoroutine { waiter ->
         addOnSuccessListener { if (waiter.isActive) waiter.resume(it) }
         addOnFailureListener { if (waiter.isActive) waiter.resumeWithException(it) }
@@ -77,12 +77,16 @@ internal class XiaomiLink(private val app: Context) : BandLink {
             ?.any { it.name == permission.name } == true
     }
 
-    override suspend fun installed(id: String) = nodes.isWearAppInstalled(id).awaitResult(4000)
+    override suspend fun installed(id: String) = nodes.isWearAppInstalled(id).awaitResult()
 
     override suspend fun subscribe(id: String, change: (String, Boolean) -> Unit) {
         nodes.subscribe(id,DataItem.ITEM_CONNECTION) { from, item, data ->
-            if (item.type == DataItem.ITEM_CONNECTION.type)
-                change(from,data.connectedStatus == DataSubscribeResult.RESULT_CONNECTION_CONNECTED)
+            // XMS 1.4 documents 3/4 (connection failed / device removed) in
+            // addition to the two named constants. Ignore uninitialized status 0.
+            if (item.type == DataItem.ITEM_CONNECTION.type) when (data.connectedStatus) {
+                DataSubscribeResult.RESULT_CONNECTION_CONNECTED -> change(from,true)
+                DataSubscribeResult.RESULT_CONNECTION_DISCONNECTED, 3, 4 -> change(from,false)
+            }
         }.awaitResult()
     }
 
@@ -91,11 +95,11 @@ internal class XiaomiLink(private val app: Context) : BandLink {
     }
 
     override suspend fun unsubscribe(id: String) {
-        nodes.unsubscribe(id,DataItem.ITEM_CONNECTION).awaitResult(3000)
+        nodes.unsubscribe(id,DataItem.ITEM_CONNECTION).awaitResult(1500)
     }
 
     override suspend fun removeListener(id: String) {
-        messages.removeListener(id).awaitResult(3000)
+        messages.removeListener(id).awaitResult(1500)
     }
 
     override suspend fun send(id: String, bytes: ByteArray) {

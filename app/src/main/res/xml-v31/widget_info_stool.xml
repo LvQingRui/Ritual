@@ -1,0 +1,6 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="48dp" android:minHeight="50dp"
+    android:initialLayout="@layout/widget_stool" android:previewImage="@drawable/mascot"
+    android:targetCellWidth="1" android:targetCellHeight="1"
+    android:previewLayout="@layout/widget_stool" android:description="@string/widget_description"
+    android:resizeMode="horizontal" android:updatePeriodMillis="1800000" android:widgetCategory="home_screen"/>

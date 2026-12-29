@@ -1,0 +1,27 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/widget_root"
+        android:background="@drawable/widget_bg" android:gravity="center"
+        android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="2dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="68dp" android:layout_gravity="center">
+        <LinearLayout android:id="@+id/shower_button"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:orientation="vertical"
+            android:background="?android:attr/selectableItemBackgroundBorderless">
+            <ImageView android:layout_width="32dp" android:layout_height="32dp"
+                android:contentDescription="@string/shower_action" android:src="@drawable/shower"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center">
+                <TextView android:id="@+id/shower_count" style="@style/WidgetText"
+                    android:textSize="11sp" android:textColor="@color/shower_tone" android:text="@string/widget_hint"/>
+                <TextView android:id="@+id/shower_undo" style="@style/WidgetText" android:minWidth="42dp"
+                    android:paddingVertical="2dp" android:textSize="12sp" android:textColor="@color/shower_tone"
+                    android:text="@string/undo" android:visibility="gone"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_hidden" style="@style/WidgetText" android:layout_gravity="center"
+        android:paddingHorizontal="7dp" android:paddingVertical="11dp" android:background="@drawable/widget_bg"
+        android:textColor="@color/ink" android:visibility="gone" android:text="@string/widget_hidden"/>
+</FrameLayout>

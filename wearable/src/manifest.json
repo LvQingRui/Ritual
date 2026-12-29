@@ -2,8 +2,8 @@
   "package": "cn.shibaba.diary",
   "name": "仪式感",
   "icon": "/assets/icon.png",
-  "versionName": "2.1.0",
-  "versionCode": 4,
+  "versionName": "2.1.1",
+  "versionCode": 5,
   "minAPILevel": 1,
   "deviceTypeList": ["watch"],
   "features": [

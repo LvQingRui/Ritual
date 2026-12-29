@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as DiaryApp).wearable.checkConnection()
+        BandReceiverService.resumeIfRequested(this)
     }
 
     override fun attachBaseContext(base: Context) {

@@ -1,0 +1,74 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/widget_root"
+        android:background="@drawable/widget_bg" android:gravity="center"
+        android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="2dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="156dp" android:layout_gravity="center">
+        <TextView android:id="@+id/widget_title" style="@style/WidgetText" android:text="@string/app_name"
+            android:textSize="15sp" android:textColor="@color/ink" android:paddingTop="7dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:baselineAligned="false"
+            android:orientation="horizontal" android:gravity="center">
+            <LinearLayout android:id="@+id/stool_button"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center" android:orientation="vertical"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+                <ImageView android:layout_width="43dp" android:layout_height="43dp"
+                    android:contentDescription="@string/stool_action" android:src="@drawable/mascot"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:gravity="center">
+                    <TextView android:id="@+id/stool_label" style="@style/WidgetText"
+                        android:textSize="16sp" android:textColor="@color/stool_tone" android:text="@string/stool_action"/>
+                    <TextView android:id="@+id/stool_count" style="@style/WidgetText"
+                        android:textSize="14sp" android:textColor="@color/stool_tone" android:text="@string/widget_hint"/>
+                    <TextView android:id="@+id/stool_elapsed" style="@style/WidgetText" android:textStyle="normal"
+                        android:textSize="11sp" android:textColor="@color/ink" android:text="@string/elapsed_hint"/>
+                    <TextView android:id="@+id/stool_undo" style="@style/WidgetText" android:minWidth="42dp"
+                        android:paddingVertical="2dp" android:textSize="12sp" android:textColor="@color/stool_tone"
+                        android:text="@string/undo" android:visibility="gone"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/urine_button"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center" android:orientation="vertical"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+                <ImageView android:layout_width="43dp" android:layout_height="43dp"
+                    android:contentDescription="@string/urine_action" android:src="@drawable/drop"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:gravity="center">
+                    <TextView android:id="@+id/urine_label" style="@style/WidgetText"
+                        android:textSize="16sp" android:textColor="@color/urine_tone" android:text="@string/urine_action"/>
+                    <TextView android:id="@+id/urine_count" style="@style/WidgetText"
+                        android:textSize="14sp" android:textColor="@color/urine_tone" android:text="@string/widget_hint"/>
+                    <TextView android:id="@+id/urine_elapsed" style="@style/WidgetText" android:textStyle="normal"
+                        android:textSize="11sp" android:textColor="@color/ink" android:text="@string/elapsed_hint"/>
+                    <TextView android:id="@+id/urine_undo" style="@style/WidgetText" android:minWidth="42dp"
+                        android:paddingVertical="2dp" android:textSize="12sp" android:textColor="@color/urine_tone"
+                        android:text="@string/undo" android:visibility="gone"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/shower_button"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center" android:orientation="vertical"
+                android:background="?android:attr/selectableItemBackgroundBorderless">
+                <ImageView android:layout_width="43dp" android:layout_height="43dp"
+                    android:contentDescription="@string/shower_action" android:src="@drawable/shower"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:gravity="center">
+                    <TextView android:id="@+id/shower_label" style="@style/WidgetText"
+                        android:textSize="16sp" android:textColor="@color/shower_tone" android:text="@string/shower_action"/>
+                    <TextView android:id="@+id/shower_count" style="@style/WidgetText"
+                        android:textSize="14sp" android:textColor="@color/shower_tone" android:text="@string/widget_hint"/>
+                    <TextView android:id="@+id/shower_elapsed" style="@style/WidgetText" android:textStyle="normal"
+                        android:textSize="11sp" android:textColor="@color/ink" android:text="@string/elapsed_hint"/>
+                    <TextView android:id="@+id/shower_undo" style="@style/WidgetText" android:minWidth="42dp"
+                        android:paddingVertical="2dp" android:textSize="12sp" android:textColor="@color/shower_tone"
+                        android:text="@string/undo" android:visibility="gone"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_hidden" style="@style/WidgetText" android:layout_gravity="center"
+        android:paddingHorizontal="7dp" android:paddingVertical="11dp" android:background="@drawable/widget_bg"
+        android:textColor="@color/ink" android:visibility="gone" android:text="@string/widget_hidden"/>
+</FrameLayout>
